@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NSPS World — Private Duo</title>
+<meta name="description" content="A private little open-world driving and chat space for two.">
+<style>
+:root{--cyan:#62f5df;--glass:rgba(9,17,28,.78);--line:rgba(255,255,255,.15);--muted:#9db0c6}
+*{box-sizing:border-box}body{margin:0;background:#07111d;color:#f5f8ff;font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
+button,input{font:inherit}button{cursor:pointer;color:white;border:1px solid var(--line);background:#17283a;border-radius:12px;padding:10px 13px}button:active{transform:scale(.97)}
+#gate{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 20%,#183d52 0%,#0b1829 48%,#050a12 100%)}
+.gate-card{width:min(420px,100%);padding:28px;border:1px solid #ffffff25;border-radius:24px;background:#091522e8;box-shadow:0 25px 90px #0009}
+.logo{font-size:12px;letter-spacing:.3em;color:var(--cyan);font-weight:800}.gate-card h1{font-size:36px;line-height:1.05;margin:12px 0}.gate-card p{color:var(--muted)}.gate-card input{width:100%;padding:14px;border-radius:12px;background:#050d17;border:1px solid var(--line);color:white;margin:8px 0 12px;outline:none}.primary{width:100%;background:linear-gradient(110deg,#0da9a4,#4278ef);font-weight:750;border:0}.small{font-size:12px;color:#91a5ba;margin-top:14px}
+#app{display:none;height:100dvh;position:relative}#world{position:absolute;inset:0;width:100%;height:100%;display:block}
+.topbar{position:absolute;top:14px;left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}.brand,.status,.hud,.chat,.controls,.hint{pointer-events:auto;background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 8px 30px #0003}.brand{padding:10px 14px;border-radius:14px;font-weight:850;letter-spacing:.1em}.brand span{color:var(--cyan)}.status{border-radius:14px;padding:9px 12px;color:#c4d5e6;font-size:12px}.dot{display:inline-block;width:7px;height:7px;background:#55efad;border-radius:50%;margin-right:6px}
+.hud{position:absolute;left:14px;bottom:14px;border-radius:16px;padding:12px 14px;min-width:150px}.speed{font-size:28px;font-weight:850}.speed small{font-size:11px;color:var(--muted);font-weight:500}.sub{font-size:11px;color:var(--muted)}
+.chat{position:absolute;right:14px;top:76px;width:min(320px,calc(100vw - 28px));height:min(390px,48dvh);display:flex;flex-direction:column;border-radius:18px;overflow:hidden}.chat-head{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-weight:750}.chat-head small{display:block;color:var(--muted);font-size:11px;font-weight:400}.messages{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:9px}.msg{max-width:94%;display:flex;align-items:flex-start;gap:7px;padding:8px;background:#1b3044;border-radius:12px 12px 12px 4px;overflow-wrap:anywhere}.msg.mine{align-self:flex-end;background:#075f65;border-radius:12px 12px 4px 12px}.avatar{flex:0 0 28px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffb2d9,#855bff);font-size:15px;border:1px solid #ffffff55}.msg.mine .avatar{background:linear-gradient(145deg,#68ffe0,#087f83)}.msgbody{min-width:0}.msg b{font-size:11px;color:var(--cyan);display:block;margin-bottom:3px}.msg.mine b{color:#a5fff0}.msg time{font-size:9px;color:#b7c9d8;display:block;text-align:right;margin-top:3px}.chat-form{display:flex;gap:7px;padding:10px;border-top:1px solid var(--line)}.chat-form input{min-width:0;flex:1;border-radius:10px;background:#07111d;border:1px solid var(--line);color:white;padding:10px}.chat-form button{background:#087f83;border:0}
+.controls{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);border-radius:18px;padding:10px;display:flex;align-items:center;gap:8px}.pad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,38px);gap:4px}.pad button{padding:0;font-size:17px;background:#23384b}.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}.action{display:flex;flex-direction:column;gap:7px}.action button{min-width:66px;font-size:11px;font-weight:750}.drive{background:#087f83}.hint{position:absolute;left:50%;top:76px;transform:translateX(-50%);padding:8px 12px;border-radius:12px;font-size:11px;color:#c9d9e9;white-space:nowrap}
+@media(max-width:650px){.chat{top:70px;height:34dvh;width:205px}.hint{top:auto;bottom:155px;max-width:90%;white-space:normal;text-align:center}.controls{left:10px;transform:none;bottom:12px}.pad{grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,34px)}.action button{min-width:54px;padding:9px 7px}.hud{left:auto;right:14px;bottom:14px;min-width:100px;padding:9px}.speed{font-size:23px}.status{display:none}.brand{font-size:12px}}
+</style>
+</head>
+<body>
+<div id="gate"><section class="gate-card"><div class="logo">PRIVATE DUO EXPERIENCE</div><h1>NSPS<br><span style="color:var(--cyan)">WORLD</span></h1><p>Your own little world. Drive around, explore, and leave messages for each other.</p><form id="login"><label for="pass">World passcode</label><input id="pass" type="password" inputmode="numeric" placeholder="Enter passcode" autocomplete="current-password" required><button class="primary">ENTER WORLD ↗</button></form><div id="error" style="color:#ff9caa;font-size:12px;margin-top:8px"></div><div class="small">PRIVATE DEMO · Best enjoyed together. This prototype's passcode is only a front-end lock.</div></section></div>
+<div id="app"><canvas id="world"></canvas>
+<div class="topbar"><div class="brand">NSPS <span>WORLD</span></div><div class="status"><span class="dot"></span>DUO WORLD <span style="opacity:.5">·</span> Explorer mode</div></div>
+<div class="hint">WASD / arrow keys to drive · hold buttons on mobile · press E to honk</div>
+<section class="chat"><div class="chat-head"><div><span style="display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;background:linear-gradient(145deg,#ffb2d9,#855bff);margin-right:6px">☺</span> Snap-style Duo Chat<small>♡ You + Your Love</small></div><button id="clear" title="Clear demo messages" style="padding:5px 8px">↺</button></div><div class="messages" id="messages"><div class="msg"><span class="avatar">🌎</span><div class="msgbody"><b>NSPS WORLD</b>Welcome racers! Chat bubbles now have profile icons. This demo chat is on this device only.<time>just now</time></div></div></div><form class="chat-form" id="chatForm"><input id="chatInput" maxlength="240" placeholder="Say something…" autocomplete="off"><button aria-label="Send">➤</button></form></section>
+<div class="hud"><div class="speed"><span id="speed">0</span> <small>KM/H</small></div><div class="sub" id="location">SUNSET RACEWAY</div><div class="sub">🏁 DUO SUPERCAR RACE</div></div>
+<div class="controls"><div class="pad"><button class="up" data-key="ArrowUp">▲</button><button class="left" data-key="ArrowLeft">◀</button><button class="down" data-key="ArrowDown">▼</button><button class="right" data-key="ArrowRight">▶</button></div><div class="action"><button class="drive" id="boost">HOLD · GO</button><button id="brake">BRAKE</button><button id="honk">🔊 HONK</button></div></div>
+</div>
+<script>
+const gate=document.querySelector('#gate'),app=document.querySelector('#app'),canvas=document.querySelector('#world'),ctx=canvas.getContext('2d');
+document.querySelector('#login').addEventListener('submit',e=>{e.preventDefault();if(document.querySelector('#pass').value==='1105'){gate.style.display='none';app.style.display='block';resize();requestAnimationFrame(loop)}else document.querySelector('#error').textContent='That passcode did not work. Try again.'});
+let W=innerWidth,H=innerHeight,keys={},x=0,z=0,angle=0,speed=0,last=0,started=false,gfShift=0;
+function resize(){W=canvas.width=innerWidth*devicePixelRatio;H=canvas.height=innerHeight*devicePixelRatio;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);W=innerWidth;H=innerHeight}
+addEventListener('resize',resize);addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true;keys[e.key]=true;if(e.key.toLowerCase()==='e')honk()});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;keys[e.key]=false});
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();keys[k]=true};const up=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up)});
+function hold(id,k){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))}
+hold('boost','ArrowUp');hold('brake','ArrowDown');document.querySelector('#honk').onclick=honk;
+function honk(){document.querySelector('#location').textContent='HONK!  ·  SUNSET COAST';setTimeout(()=>document.querySelector('#location').textContent='SUNSET COAST',1000)}
+function line(x1,y1,x2,y2,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+function loop(t){if(!app.isConnected||app.style.display==='none')return;let dt=Math.min((t-last)/16||1,2);last=t;update(dt);draw(t);requestAnimationFrame(loop)}
+function update(d){let accel=keys.ArrowUp||keys.w,reverse=keys.ArrowDown||keys.s,left=keys.ArrowLeft||keys.a,right=keys.ArrowRight||keys.d;if(accel)speed=Math.min(3.8,speed+.055*d);else if(reverse)speed=Math.max(-1.5,speed-.075*d);else speed*=Math.pow(.975,d);if(Math.abs(speed)>.08){if(left)angle-=.035*d*Math.sign(speed);if(right)angle+=.035*d*Math.sign(speed);x+=Math.sin(angle)*speed*d;z+=Math.cos(angle)*speed*d}document.querySelector('#speed').textContent=Math.round(Math.abs(speed)*32)}
+function draw(t){ctx.clearRect(0,0,W,H);let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#19364c');sky.addColorStop(.48,'#d18c72');sky.addColorStop(.49,'#6d9c8b');sky.addColorStop(1,'#183c3b');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+let horizon=H*.43;ctx.fillStyle='#f8d6a1';ctx.beginPath();ctx.arc(W*.72,horizon-35,35,0,Math.PI*2);ctx.fill();
+// distant skyline and hills
+ctx.fillStyle='#334b51';ctx.beginPath();ctx.moveTo(0,horizon+10);for(let i=0;i<=W;i+=70)ctx.lineTo(i,horizon-25-Math.sin(i*.008)*35-Math.sin(i*.019)*12);ctx.lineTo(W,horizon+20);ctx.closePath();ctx.fill();
+// road perspective
+ctx.fillStyle='#3c4649';ctx.beginPath();ctx.moveTo(W*.43,horizon);ctx.lineTo(W*.57,horizon);ctx.lineTo(W*1.12,H);ctx.lineTo(-W*.12,H);ctx.closePath();ctx.fill();
+ctx.strokeStyle='#d6d1bd';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W*.43,horizon);ctx.lineTo(-W*.12,H);ctx.moveTo(W*.57,horizon);ctx.lineTo(W*1.12,H);ctx.stroke();
+let shift=(t*.22)%90;ctx.strokeStyle='#f4e5b5';ctx.lineWidth=4;for(let y=horizon+((shift)%90);y<H;y+=90){let p=(y-horizon)/(H-horizon);let ww=2+p*8;ctx.fillStyle='#eee1b7';ctx.fillRect(W/2-ww/2,y,ww,15+p*24)}
+// roadside grass strips and stylized palms
+for(let i=0;i<13;i++){let p=((i/13+(t*.000035))%1);let y=horizon+p*p*(H-horizon);let spread=(y-horizon)*.85;for(let side of [-1,1]){let tx=W/2+side*(W*.08+spread);let ty=y;ctx.fillStyle='#183d38';ctx.beginPath();ctx.ellipse(tx,ty,5+p*13,2+p*5,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#5b4b38';ctx.lineWidth=2+p*3;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx-side*(2+p*4),ty-18-p*45);ctx.stroke();ctx.strokeStyle='#285c48';for(let j=0;j<5;j++){ctx.beginPath();ctx.moveTo(tx-side*(2+p*4),ty-18-p*45);ctx.lineTo(tx+(j-2)*p*15,ty-18-p*45+p*8);ctx.stroke()}}}
+// buildings at roadside
+for(let i=0;i<7;i++){let p=(i+1)/8, y=horizon+p*p*(H-horizon), s=p*1.3;for(let side of [-1,1]){let bx=W/2+side*(W*.11+p*W*.53),bw=16*s+12,bh=26*s+12;ctx.fillStyle=['#c58d70','#d4b28b','#718c91'][i%3];ctx.fillRect(bx-bw/2,y-bh,bw,bh);ctx.fillStyle='#f8d79a';for(let wx=0;wx<2;wx++)ctx.fillRect(bx-bw*.3+wx*bw*.42,y-bh*.75,bw*.15,bh*.17)}}
+// Two arcade supercars: your cyan car and your girlfriend's pink car
+function drawSupercar(cx,cy,scale,color,glass,tilt,headlights=true){
+ ctx.save();ctx.translate(cx,cy);ctx.rotate(tilt);ctx.scale(scale,scale);
+ ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(0,20,39,19,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#10151c';ctx.fillRect(-31,-6,12,25);ctx.fillRect(19,-6,12,25);
+ ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(-27,-32,54,67,12);ctx.fill();
+ ctx.fillStyle=glass;ctx.beginPath();ctx.moveTo(-18,-22);ctx.lineTo(18,-22);ctx.lineTo(14,4);ctx.lineTo(-14,4);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#26333c';ctx.fillRect(-20,8,40,8);
+ ctx.fillStyle=headlights?'#fff1b8':'#ff5555';ctx.fillRect(-21,27,11,4);ctx.fillRect(10,27,11,4);
+ ctx.fillStyle='#ff565e';ctx.fillRect(-21,-31,10,4);ctx.fillRect(11,-31,10,4);
+ ctx.fillStyle='#ffffffb0';ctx.fillRect(-3,-29,6,3);ctx.restore();
+}
+let raceWave=Math.sin(t*.0015)*9;
+drawSupercar(W*.39,H*.79,0.83,'#f0449b','#54254c',-0.08,false);
+drawSupercar(W*.5,H*.79,1,'#11b9bb','#143b4c',-angle*.7,true);
+ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.textAlign='center';
+ctx.fillText('HER CAR ♡',W*.39,H*.79+43);
+ctx.fillText('YOUR CAR',W*.5,H*.79+53);
+// vignette
+let vg=ctx.createRadialGradient(W/2,H/2,H*.18,W/2,H/2,H*.75);vg.addColorStop(0,'#0000');vg.addColorStop(1,'#02091288');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H)}
+const messages=document.querySelector('#messages');document.querySelector('#chatForm').addEventListener('submit',e=>{e.preventDefault();let input=document.querySelector('#chatInput'),v=input.value.trim();if(!v)return;let el=document.createElement('div');el.className='msg mine';let av=document.createElement('span');av.className='avatar';av.textContent='☺';let body=document.createElement('div');body.className='msgbody';let b=document.createElement('b');b.textContent='YOU';let txt=document.createElement('div');txt.textContent=v;let time=document.createElement('time');time.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});body.append(b,txt,time);el.append(av,body);messages.append(el);messages.scrollTop=messages.scrollHeight;input.value=''});document.querySelector('#clear').onclick=()=>messages.replaceChildren();
+</script>
+</body>
+</html>
